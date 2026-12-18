@@ -15,9 +15,11 @@ import org.springframework.security.web.csrf.DefaultCsrfToken
 import org.springframework.util.Assert
 import org.springframework.util.StringUtils
 import org.springframework.web.util.WebUtils
-import java.util.UUID
+import java.security.SecureRandom
+import java.util.Base64
 
 class CustomCsrfTokenRepository : CsrfTokenRepository {
+    private val secureRandom = SecureRandom()
     private var parameterName = "_csrf"
     private var headerName = "X-XSRF-TOKEN"
     private var cookieName = "DATASET-PREVIEW-CSRF-TOKEN"
@@ -91,7 +93,11 @@ class CustomCsrfTokenRepository : CsrfTokenRepository {
         return if (contextPath.length > 0) contextPath else "/"
     }
 
-    private fun createNewToken(): String = UUID.randomUUID().toString()
+    private fun createNewToken(): String {
+        val bytes = ByteArray(32)
+        secureRandom.nextBytes(bytes)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
 
     fun setSecure(secure: Boolean?) {
         this.secure = secure
