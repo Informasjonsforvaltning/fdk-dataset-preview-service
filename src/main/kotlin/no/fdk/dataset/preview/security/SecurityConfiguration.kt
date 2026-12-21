@@ -14,6 +14,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import java.security.MessageDigest
 
 @Configuration
 open class SecurityConfiguration(private val applicationSettings: ApplicationSettings) {
@@ -22,7 +23,7 @@ open class SecurityConfiguration(private val applicationSettings: ApplicationSet
         val filter = APIKeyAuthFilter("X-API-KEY")
         filter.setAuthenticationManager { authentication ->
             val principal = authentication.principal as String
-            if (principal.isBlank() || applicationSettings.apiKey != principal) {
+            if (principal.isBlank() || !MessageDigest.isEqual(principal.toByteArray(), applicationSettings.apiKey.toByteArray())) {
                 throw BadCredentialsException("The API key was not found or not the expected value.")
             }
             authentication.isAuthenticated = true
